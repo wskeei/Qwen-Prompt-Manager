@@ -13,9 +13,9 @@ class QwenPromptManager {
   async init() {
     await this.loadCategories();
     await this.loadPrompts();
-    this.createToggleButton();
     this.createSidebar();
     this.setupEventListeners();
+    this.setupMessageListener();
   }
 
   async loadCategories() {
@@ -23,7 +23,7 @@ class QwenPromptManager {
       const result = await chrome.storage.local.get(['qwenCategories']);
       const storedCategories = result.qwenCategories;
       if (storedCategories && storedCategories.length > 0) {
-        this.categories = storedCategories;
+        this.categories = this.sortCategoriesWithOtherLast(storedCategories);
       } else {
         // 默认分类
         this.categories = ['写作', '编程', '翻译', '其他'];
@@ -33,12 +33,23 @@ class QwenPromptManager {
       console.log('使用localStorage作为备选加载分类');
       const stored = localStorage.getItem('qwenCategories');
       if (stored) {
-        this.categories = JSON.parse(stored);
+        this.categories = this.sortCategoriesWithOtherLast(JSON.parse(stored));
       } else {
         this.categories = ['写作', '编程', '翻译', '其他'];
         this.saveCategories();
       }
     }
+  }
+
+  sortCategoriesWithOtherLast(categories) {
+    // 确保"其他"分类总是在最后
+    const otherIndex = categories.indexOf('其他');
+    if (otherIndex > -1) {
+      const sorted = categories.filter(cat => cat !== '其他');
+      sorted.push('其他');
+      return sorted;
+    }
+    return categories;
   }
 
   async saveCategories() {
@@ -70,12 +81,15 @@ class QwenPromptManager {
     }
   }
 
-  createToggleButton() {
-    const button = document.createElement('div');
-    button.id = 'qpm-toggle-button';
-    button.innerHTML = '📝';
-    button.title = '打开 Prompt 管理器';
-    document.body.appendChild(button);
+  setupMessageListener() {
+    // 监听来自popup的消息
+    chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+      if (request.action === 'toggleSidebar') {
+        this.toggleSidebar();
+        sendResponse({success: true});
+      }
+      return true;
+    });
   }
 
   createSidebar() {
@@ -639,10 +653,11 @@ class QwenPromptManager {
         </div>
         <div class="qpm-modal-body">
           <div class="qpm-form-group">
-            <label>当前分类：</label>
+            <label>当前分类（拖拽可调整顺序）：</label>
             <div class="qpm-categories-list" id="qpm-categories-list">
-              ${this.categories.map(cat => `
-                <div class="qpm-category-item" data-category="${cat}">
+              ${this.categories.map((cat, index) => `
+                <div class="qpm-category-item ${cat === '其他' ? 'qpm-category-item-other' : ''}" data-category="${cat}" data-index="${index}">
+                  <span class="qpm-category-drag-handle" title="拖拽排序">⋮⋮</span>
                   <span class="qpm-category-name">${cat}</span>
                   <div class="qpm-category-actions">
                     <button class="qpm-edit-category-btn" title="编辑">✏️</button>
@@ -667,6 +682,7 @@ class QwenPromptManager {
     `;
 
     this.setupCategoryModalEvents(modal);
+    this.setupDragAndDrop(modal);
     document.body.appendChild(modal);
   }
 
@@ -839,10 +855,91 @@ class QwenPromptManager {
     }
   }
 
-  escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
+  setupDragAndDrop(modal) {
+    const categoriesList = modal.querySelector('#qpm-categories-list');
+    let draggedElement = null;
+    let draggedIndex = null;
+
+    // 为所有分类项添加拖拽事件
+    const categoryItems = modal.querySelectorAll('.qpm-category-item:not(.qpm-category-item-other)');
+    
+    categoryItems.forEach(item => {
+      item.draggable = true;
+      
+      item.addEventListener('dragstart', (e) => {
+        draggedElement = item;
+        draggedIndex = parseInt(item.dataset.index);
+        item.style.opacity = '0.5';
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/html', item.innerHTML);
+      });
+
+      item.addEventListener('dragend', (e) => {
+        item.style.opacity = '';
+        draggedElement = null;
+        draggedIndex = null;
+      });
+
+      item.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        
+        const afterElement = this.getDragAfterElement(categoriesList, e.clientY);
+        if (afterElement == null) {
+          categoriesList.appendChild(item);
+        } else {
+          categoriesList.insertBefore(item, afterElement);
+        }
+      });
+
+      item.addEventListener('drop', async (e) => {
+        e.preventDefault();
+        await this.saveCategoryOrder(modal);
+      });
+    });
+  }
+
+  getDragAfterElement(container, y) {
+    const draggableElements = [...container.querySelectorAll('.qpm-category-item:not(.qpm-category-item-other):not(.dragging)')];
+    
+    return draggableElements.reduce((closest, child) => {
+      const box = child.getBoundingClientRect();
+      const offset = y - box.top - box.height / 2;
+      
+      if (offset < 0 && offset > closest.offset) {
+        return { offset: offset, element: child };
+      } else {
+        return closest;
+      }
+    }, { offset: Number.NEGATIVE_INFINITY }).element;
+  }
+
+  async saveCategoryOrder(modal) {
+    const categoryItems = modal.querySelectorAll('.qpm-category-item');
+    const newOrder = [];
+    
+    categoryItems.forEach(item => {
+      const categoryName = item.dataset.category;
+      if (categoryName !== '其他') { // 排除"其他"分类，它会在最后添加
+        newOrder.push(categoryName);
+      }
+    });
+    
+    // 确保"其他"分类在最后
+    if (this.categories.includes('其他')) {
+      newOrder.push('其他');
+    }
+    
+    this.categories = newOrder;
+    await this.saveCategories();
+    this.updateCategoryFilter();
+    
+    // 更新当前分类选择
+    if (this.currentCategory !== 'all' && !this.categories.includes(this.currentCategory)) {
+      this.currentCategory = 'all';
+    }
+    
+    this.showToast('分类顺序已更新', 'success');
   }
 }
 

@@ -118,6 +118,33 @@
             font-size: 10px;
             opacity: 0.7;
         }
+
+        .open-sidebar-btn {
+            width: 100%;
+            padding: 12px;
+            margin-top: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .open-sidebar-btn:hover {
+            background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .open-sidebar-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
     </style>
 </head>
 <body>
@@ -154,6 +181,10 @@
             <div class="status-dot"></div>
             <span>插件已激活，正在运行中</span>
         </div>
+
+        <button id="open-sidebar-btn" class="open-sidebar-btn" style="display: none;">
+            📝 打开 Prompt 管理器
+        </button>
     </div>
 
     <div class="shortcut-info">
@@ -171,14 +202,34 @@
             const statusIndicator = document.querySelector('.status-indicator');
             const statusDot = document.querySelector('.status-dot');
             const statusText = document.querySelector('.status-indicator span');
+            const openButton = document.getElementById('open-sidebar-btn');
 
             if (currentTab.url.includes('chat.qwen.ai')) {
                 statusDot.style.background = '#28a745';
                 statusText.textContent = '插件已激活，正在运行中';
+                openButton.style.display = 'block';
+                openButton.disabled = false;
             } else {
                 statusDot.style.background = '#ffc107';
                 statusText.textContent = '请在 chat.qwen.ai 页面使用';
+                openButton.style.display = 'none';
+                openButton.disabled = true;
             }
+        });
+
+        // 打开侧边栏按钮事件
+        document.getElementById('open-sidebar-btn').addEventListener('click', function() {
+            chrome.tabs.query({active: true, currentWindow: true}, function(tabs) {
+                chrome.tabs.sendMessage(tabs[0].id, {action: 'toggleSidebar'}, function(response) {
+                    if (chrome.runtime.lastError) {
+                        console.log('Error sending message:', chrome.runtime.lastError);
+                        alert('请确保在 chat.qwen.ai 页面使用此功能');
+                    } else {
+                        // 关闭popup窗口
+                        window.close();
+                    }
+                });
+            });
         });
     </script>
 </body>

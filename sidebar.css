@@ -1,32 +1,5 @@
 /* Qwen Prompt Manager - Sidebar Styles */
 
-#qpm-toggle-button {
-  position: fixed;
-  top: 50%;
-  right: 20px;
-  transform: translateY(-50%);
-  width: 50px;
-  height: 50px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  border: none;
-  border-radius: 50%;
-  font-size: 20px;
-  cursor: pointer;
-  z-index: 10000;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  transition: all 0.3s ease;
-}
-
-#qpm-toggle-button:hover {
-  transform: translateY(-50%) scale(1.1);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
-}
-
-#qpm-toggle-button:active {
-  transform: translateY(-50%) scale(0.95);
-}
-
 .qpm-sidebar {
   position: fixed;
   top: 0;
@@ -558,6 +531,7 @@
   border: 1px solid #dee2e6;
   border-radius: 6px;
   transition: all 0.2s ease;
+  cursor: move;
 }
 
 .qpm-category-item:last-child {
@@ -567,6 +541,44 @@
 .qpm-category-item:hover {
   border-color: #667eea;
   box-shadow: 0 2px 6px rgba(102, 126, 234, 0.1);
+}
+
+.qpm-category-item[draggable="true"]:hover {
+  background: #f8f9fa;
+}
+
+.qpm-category-item.dragging {
+  opacity: 0.5;
+  transform: rotate(2deg);
+}
+
+.qpm-category-item-other {
+  background: #fff3cd;
+  border-color: #ffeaa7;
+  cursor: default;
+}
+
+.qpm-category-item-other:hover {
+  background: #fff3cd;
+  border-color: #ffeaa7;
+}
+
+.qpm-category-drag-handle {
+  color: #6c757d;
+  font-size: 12px;
+  margin-right: 8px;
+  cursor: grab;
+  user-select: none;
+  font-weight: bold;
+  letter-spacing: -1px;
+}
+
+.qpm-category-drag-handle:hover {
+  color: #495057;
+}
+
+.qpm-category-drag-handle:active {
+  cursor: grabbing;
 }
 
 .qpm-category-name {
