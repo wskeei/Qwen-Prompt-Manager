@@ -952,6 +952,7 @@ class QwenPromptManager {
     
     this.showToast('分类顺序已更新', 'success');
   }
+
 }
 
 // 初始化插件
