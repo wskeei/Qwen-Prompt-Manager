@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qwen Prompt Manager - 设置</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .settings-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .settings-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .settings-header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .settings-header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        .settings-content {
+            padding: 40px;
+        }
+
+        .setting-section {
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .setting-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .setting-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .setting-description {
+            color: #6c757d;
+            font-size: 14px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .setting-options {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .setting-option {
+            flex: 1;
+            min-width: 250px;
+            padding: 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .setting-option:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+            transform: translateY(-2px);
+        }
+
+        .setting-option.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .setting-option-icon {
+            font-size: 24px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .setting-option-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .setting-option-description {
+            font-size: 13px;
+            opacity: 0.8;
+            line-height: 1.4;
+        }
+
+        .setting-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .btn-secondary:hover {
+            background: #dee2e6;
+            transform: translateY(-1px);
+        }
+
+        .status-message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+            z-index: 1000;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .status-message.show {
+            transform: translateX(0);
+        }
+
+        .status-message.success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+
+        .status-message.error {
+            background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);
+        }
+
+        @media (max-width: 768px) {
+            .settings-content {
+                padding: 20px;
+            }
+            
+            .setting-options {
+                flex-direction: column;
+            }
+            
+            .setting-option {
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="settings-container">
+        <div class="settings-header">
+            <h1>⚙️ 设置</h1>
+            <p>自定义您的 Prompt 管理器体验</p>
+        </div>
+
+        <div class="settings-content">
+            <!-- 侧边栏模式设置 -->
+            <div class="setting-section">
+                <h2 class="setting-title">
+                    <span>🎨</span>
+                    侧边栏模式
+                </h2>
+                <p class="setting-description">
+                    选择您偏好的侧边栏显示方式
+                </p>
+                
+                <div class="setting-options" id="sidebar-mode-options">
+                    <div class="setting-option" data-mode="floating">
+                        <span class="setting-option-icon">🎯</span>
+                        <div class="setting-option-title">悬浮模式</div>
+                        <div class="setting-option-description">
+                            侧边栏悬浮在页面右侧，可拖拽调整宽度，不占用页面空间
+                        </div>
+                    </div>
+                    <div class="setting-option" data-mode="embedded">
+                        <span class="setting-option-icon">📋</span>
+                        <div class="setting-option-title">嵌入模式</div>
+                        <div class="setting-option-description">
+                            侧边栏嵌入页面布局，与页面内容并排显示，更一体化
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 其他设置 -->
+            <div class="setting-section">
+                <h2 class="setting-title">
+                    <span>🔧</span>
+                    其他选项
+                </h2>
+                <p class="setting-description">
+                    更多个性化设置选项
+                </p>
+                
+                <div class="setting-options">
+                    <div class="setting-option" data-option="auto-save">
+                        <span class="setting-option-icon">💾</span>
+                        <div class="setting-option-title">自动保存</div>
+                        <div class="setting-option-description">
+                            自动保存您的设置更改
+                        </div>
+                    </div>
+                    <div class="setting-option" data-option="direct-open">
+                        <span class="setting-option-icon">🚀</span>
+                        <div class="setting-option-title">直接打开</div>
+                        <div class="setting-option-description">
+                            点击扩展图标直接打开侧边栏，跳过设置页面
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 设置预览 -->
+            <div class="setting-section">
+                <h2 class="setting-title">
+                    <span>👁️</span>
+                    预览效果
+                </h2>
+                <p class="setting-description">
+                    当前设置的效果预览
+                </p>
+                
+                <div class="setting-preview">
+                    <h4>侧边栏预览</h4>
+                    <div class="preview-visual" id="preview-visual">
+                        <div class="preview-overlay" id="preview-overlay">
+                            侧边栏
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div class="setting-actions">
+                <a href="#" class="btn btn-secondary" id="reset-btn">
+                    <span>🔄</span>
+                    重置为默认
+                </a>
+                <a href="#" class="btn btn-primary" id="save-btn">
+                    <span>💾</span>
+                    保存设置
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div id="status-message" class="status-message"></div>
+
+    <script src="settings.js"></script>
+</body>
+</html>
