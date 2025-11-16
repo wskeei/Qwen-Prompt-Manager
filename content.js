@@ -12,12 +12,30 @@ class QwenPromptManager {
 
   async init() {
     console.log('QPM: 初始化开始');
-    await this.loadCategories();
-    await this.loadPrompts();
-    this.createSidebar();
-    this.setupEventListeners();
-    this.setupMessageListener();
-    console.log('QPM: 初始化完成');
+    
+    // 确保DOM完全加载
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => {
+        this.initializeComponents();
+      });
+    } else {
+      // DOM已加载，直接初始化
+      this.initializeComponents();
+    }
+  }
+
+  async initializeComponents() {
+    try {
+      console.log('QPM: DOM已就绪，开始初始化组件');
+      await this.loadCategories();
+      await this.loadPrompts();
+      this.createSidebar();
+      this.setupEventListeners();
+      this.setupMessageListener();
+      console.log('QPM: 初始化完成');
+    } catch (error) {
+      console.error('QPM: 初始化失败', error);
+    }
   }
 
   async loadCategories() {
@@ -147,44 +165,49 @@ class QwenPromptManager {
   }
 
   setupEventListeners() {
-    // 切换按钮
-    document.getElementById('qpm-toggle-button').addEventListener('click', () => {
-      this.toggleSidebar();
-    });
+    // 安全地添加事件监听器，确保元素存在
+    const safeAddListener = (id, event, handler) => {
+      const element = document.getElementById(id);
+      if (element) {
+        element.addEventListener(event, handler);
+      } else {
+        console.warn(`QPM: 元素 ${id} 未找到，跳过事件监听器设置`);
+      }
+    };
 
     // 关闭按钮
-    document.getElementById('qpm-close-btn').addEventListener('click', () => {
+    safeAddListener('qpm-close-btn', 'click', () => {
       this.closeSidebar();
     });
 
     // 搜索功能
-    document.getElementById('qpm-search').addEventListener('input', (e) => {
+    safeAddListener('qpm-search', 'input', (e) => {
       this.searchTerm = e.target.value;
       this.updatePromptList();
     });
 
     // 分类筛选
-    document.getElementById('qpm-category-filter').addEventListener('change', (e) => {
+    safeAddListener('qpm-category-filter', 'change', (e) => {
       this.currentCategory = e.target.value;
       this.updatePromptList();
     });
 
     // 管理分类
-    document.getElementById('qpm-manage-categories-btn').addEventListener('click', () => {
+    safeAddListener('qpm-manage-categories-btn', 'click', () => {
       this.showCategoryManagementModal();
     });
 
     // 添加新Prompt
-    document.getElementById('qpm-add-btn').addEventListener('click', () => {
+    safeAddListener('qpm-add-btn', 'click', () => {
       this.showAddPromptModal();
     });
 
     // 导入导出
-    document.getElementById('qpm-import-btn').addEventListener('click', () => {
+    safeAddListener('qpm-import-btn', 'click', () => {
       this.showImportModal();
     });
 
-    document.getElementById('qpm-export-btn').addEventListener('click', () => {
+    safeAddListener('qpm-export-btn', 'click', () => {
       this.showExportModal();
     });
 
@@ -194,6 +217,11 @@ class QwenPromptManager {
 
   setupResizeHandle() {
     const handle = this.sidebar.querySelector('.qpm-resize-handle');
+    if (!handle) {
+      console.warn('QPM: 拖拽手柄未找到，跳过拖拽功能设置');
+      return;
+    }
+    
     let isResizing = false;
 
     handle.addEventListener('mousedown', (e) => {
