@@ -6,234 +6,81 @@
     <title>Qwen Prompt Manager</title>
     <style>
         body {
-            width: 300px;
-            padding: 20px;
+            width: 200px;
+            padding: 16px;
             margin: 0;
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
-        }
-
-        .popup-header {
             text-align: center;
-            margin-bottom: 20px;
         }
 
-        .popup-header h1 {
-            margin: 0;
-            font-size: 18px;
-            font-weight: 600;
-        }
-
-        .popup-header p {
-            margin: 8px 0 0 0;
-            font-size: 12px;
+        .loading {
+            font-size: 14px;
             opacity: 0.9;
         }
 
-        .popup-content {
-            background: white;
-            border-radius: 12px;
-            padding: 20px;
-            color: #2c3e50;
-        }
-
-        .feature-list {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
-
-        .feature-list li {
-            padding: 8px 0;
-            border-bottom: 1px solid #e9ecef;
-            font-size: 14px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .feature-list li:last-child {
-            border-bottom: none;
-        }
-
-        .feature-icon {
-            width: 20px;
-            height: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 14px;
-        }
-
-        .status-indicator {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            margin-top: 16px;
-            padding: 12px;
-            background: #f8f9fa;
-            border-radius: 8px;
+        .error {
+            color: #ff6b6b;
             font-size: 12px;
-            font-weight: 500;
+            margin-top: 8px;
         }
 
-        .status-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #28a745;
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0% {
-                opacity: 1;
-                transform: scale(1);
-            }
-            50% {
-                opacity: 0.7;
-                transform: scale(1.1);
-            }
-            100% {
-                opacity: 1;
-                transform: scale(1);
-            }
-        }
-
-        .shortcut-info {
-            margin-top: 16px;
-            padding: 12px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 8px;
-            font-size: 11px;
-            text-align: center;
-            opacity: 0.8;
-        }
-
-        .version-info {
-            text-align: center;
-            margin-top: 16px;
-            font-size: 10px;
-            opacity: 0.7;
-        }
-
-        .open-sidebar-btn {
-            width: 100%;
-            padding: 12px;
-            margin-top: 16px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .open-sidebar-btn:hover {
-            background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
-        }
-
-        .open-sidebar-btn:disabled {
-            background: #ccc;
-            cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
+        .success {
+            color: #51cf66;
+            font-size: 12px;
+            margin-top: 8px;
         }
     </style>
 </head>
 <body>
-    <div class="popup-header">
-        <h1>📝 Qwen Prompt Manager</h1>
-        <p>让 Qwen Chat 更高效，Prompt 管理更轻松</p>
-    </div>
-
-    <div class="popup-content">
-        <ul class="feature-list">
-            <li>
-                <span class="feature-icon">🚀</span>
-                <span>一键插入常用 Prompt</span>
-            </li>
-            <li>
-                <span class="feature-icon">📂</span>
-                <span>智能分类管理</span>
-            </li>
-            <li>
-                <span class="feature-icon">🔍</span>
-                <span>快速搜索定位</span>
-            </li>
-            <li>
-                <span class="feature-icon">📥</span>
-                <span>批量导入导出</span>
-            </li>
-            <li>
-                <span class="feature-icon">🎨</span>
-                <span>美观侧边栏界面</span>
-            </li>
-        </ul>
-
-        <div class="status-indicator">
-            <div class="status-dot"></div>
-            <span>插件已激活，正在运行中</span>
-        </div>
-
-        <button id="open-sidebar-btn" class="open-sidebar-btn" style="display: none;">
-            📝 打开 Prompt 管理器
-        </button>
-    </div>
-
-    <div class="shortcut-info">
-        💡 提示：点击上方"打开 Prompt 管理器"按钮，或在此页面使用扩展功能
-    </div>
-
-    <div class="version-info">
-        版本 1.0.0 | 作者：AI Assistant
-    </div>
+    <div id="status" class="loading">正在打开 Prompt 管理器...</div>
+    <div id="message"></div>
 
     <script>
-        // 检查是否在正确的页面上
-        chrome.tabs.query({active: true, currentWindow: true}, function(tabs) {
-            const currentTab = tabs[0];
-            const statusIndicator = document.querySelector('.status-indicator');
-            const statusDot = document.querySelector('.status-dot');
-            const statusText = document.querySelector('.status-indicator span');
-            const openButton = document.getElementById('open-sidebar-btn');
-
-            if (currentTab.url.includes('chat.qwen.ai')) {
-                statusDot.style.background = '#28a745';
-                statusText.textContent = '已就绪，点击按钮打开管理器';
-                openButton.style.display = 'block';
-                openButton.disabled = false;
-            } else {
-                statusDot.style.background = '#ffc107';
-                statusText.textContent = '请在 chat.qwen.ai 页面使用';
-                openButton.style.display = 'none';
-                openButton.disabled = true;
-            }
-        });
-
-        // 打开侧边栏按钮事件
-        document.getElementById('open-sidebar-btn').addEventListener('click', function() {
+        // 立即执行，直接打开侧边栏
+        (function() {
             chrome.tabs.query({active: true, currentWindow: true}, function(tabs) {
-                console.log('Popup: 发送toggleSidebar消息到标签页', tabs[0].id);
-                chrome.tabs.sendMessage(tabs[0].id, {action: 'toggleSidebar'}, function(response) {
-                    console.log('Popup: 收到响应', response);
+                const currentTab = tabs[0];
+                const statusDiv = document.getElementById('status');
+                const messageDiv = document.getElementById('message');
+
+                // 检查是否在正确的页面
+                if (!currentTab.url.includes('chat.qwen.ai')) {
+                    statusDiv.textContent = '❌ 无法打开';
+                    messageDiv.className = 'error';
+                    messageDiv.textContent = '请在 chat.qwen.ai 页面使用';
+                    // 错误状态保持3秒后关闭
+                    setTimeout(() => window.close(), 3000);
+                    return;
+                }
+
+                // 立即发送消息打开侧边栏，无需等待响应
+                console.log('Popup: 立即发送toggleSidebar消息到标签页', currentTab.id);
+                chrome.tabs.sendMessage(currentTab.id, {action: 'toggleSidebar'}, function(response) {
+                    // 异步处理响应，但界面可以立即关闭
                     if (chrome.runtime.lastError) {
                         console.log('Popup: 发送消息失败', chrome.runtime.lastError);
-                        alert('无法与页面通信，请确保：\n1. 您已在 chat.qwen.ai 页面\n2. 页面已完全加载\n3. 尝试刷新页面后重试');
+                        // 如果失败，显示错误但不阻止用户操作
+                        statusDiv.textContent = '⚠️ 可能需要刷新';
+                        messageDiv.className = 'error';
+                        messageDiv.textContent = '请刷新页面后重试';
+                        setTimeout(() => window.close(), 2000);
                     } else {
-                        console.log('Popup: 消息发送成功，关闭窗口');
-                        // 关闭popup窗口
+                        console.log('Popup: 消息发送成功');
+                        // 成功时立即关闭，提供流畅体验
                         window.close();
                     }
                 });
+
+                // 大多数情况下立即关闭窗口，提供即时反馈
+                setTimeout(() => {
+                    if (!chrome.runtime.lastError) {
+                        window.close();
+                    }
+                }, 300);
             });
-        });
+        })();
     </script>
 </body>
 </html>
