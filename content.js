@@ -11,11 +11,13 @@ class QwenPromptManager {
   }
 
   async init() {
+    console.log('QPM: 初始化开始');
     await this.loadCategories();
     await this.loadPrompts();
     this.createSidebar();
     this.setupEventListeners();
     this.setupMessageListener();
+    console.log('QPM: 初始化完成');
   }
 
   async loadCategories() {
@@ -84,12 +86,18 @@ class QwenPromptManager {
   setupMessageListener() {
     // 监听来自popup的消息
     chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+      console.log('QPM: 收到消息', request);
       if (request.action === 'toggleSidebar') {
+        console.log('QPM: 收到打开侧边栏请求');
         this.toggleSidebar();
         sendResponse({success: true});
+      } else if (request.action === 'ping') {
+        console.log('QPM: 收到ping请求');
+        sendResponse({action: 'pong'});
       }
       return true;
     });
+    console.log('QPM: 消息监听器已设置');
   }
 
   createSidebar() {
@@ -206,6 +214,7 @@ class QwenPromptManager {
   }
 
   toggleSidebar() {
+    console.log('QPM: 切换侧边栏，当前状态:', this.isOpen);
     if (this.isOpen) {
       this.closeSidebar();
     } else {
@@ -214,11 +223,13 @@ class QwenPromptManager {
   }
 
   openSidebar() {
+    console.log('QPM: 打开侧边栏');
     this.sidebar.classList.add('open');
     this.isOpen = true;
   }
 
   closeSidebar() {
+    console.log('QPM: 关闭侧边栏');
     this.sidebar.classList.remove('open');
     this.isOpen = false;
   }

@@ -188,7 +188,7 @@
     </div>
 
     <div class="shortcut-info">
-        💡 提示：在 chat.qwen.ai 页面点击右下角的 📝 按钮打开 Prompt 管理器
+        💡 提示：点击上方"打开 Prompt 管理器"按钮，或在此页面使用扩展功能
     </div>
 
     <div class="version-info">
@@ -206,7 +206,7 @@
 
             if (currentTab.url.includes('chat.qwen.ai')) {
                 statusDot.style.background = '#28a745';
-                statusText.textContent = '插件已激活，正在运行中';
+                statusText.textContent = '已就绪，点击按钮打开管理器';
                 openButton.style.display = 'block';
                 openButton.disabled = false;
             } else {
@@ -220,11 +220,14 @@
         // 打开侧边栏按钮事件
         document.getElementById('open-sidebar-btn').addEventListener('click', function() {
             chrome.tabs.query({active: true, currentWindow: true}, function(tabs) {
+                console.log('Popup: 发送toggleSidebar消息到标签页', tabs[0].id);
                 chrome.tabs.sendMessage(tabs[0].id, {action: 'toggleSidebar'}, function(response) {
+                    console.log('Popup: 收到响应', response);
                     if (chrome.runtime.lastError) {
-                        console.log('Error sending message:', chrome.runtime.lastError);
-                        alert('请确保在 chat.qwen.ai 页面使用此功能');
+                        console.log('Popup: 发送消息失败', chrome.runtime.lastError);
+                        alert('无法与页面通信，请确保：\n1. 您已在 chat.qwen.ai 页面\n2. 页面已完全加载\n3. 尝试刷新页面后重试');
                     } else {
+                        console.log('Popup: 消息发送成功，关闭窗口');
                         // 关闭popup窗口
                         window.close();
                     }
