@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Qwen Prompt Manager",
+  "version": "1.0.0",
+  "description": "帮助您在 Qwen Chat 中高效复用常用 Prompt，提升输入效率与创作一致性",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://chat.qwen.ai/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://chat.qwen.ai/*"],
+      "js": ["content.js"],
+      "css": ["sidebar.css"],
+      "run_at": "document_end"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Qwen Prompt Manager"
+  }
+}
