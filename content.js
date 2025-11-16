@@ -953,6 +953,12 @@ class QwenPromptManager {
     this.showToast('分类顺序已更新', 'success');
   }
 
+  escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
 }
 
 // 初始化插件
